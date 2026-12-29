@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:13-alpine
+    container_name: postgres-quiz
+    environment:
+      POSTGRES_DB: quiz
+      POSTGRES_USER: quiz
+      POSTGRES_PASSWORD: 12345678
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # 1. Mapeia o DDL (Criação) - Renomeado internamente para 01
+      - ../create.sql:/docker-entrypoint-initdb.d/01-create.sql
+      # 2. Mapeia o DML (Dados) - Renomeado internamente para 02 (Roda depois do 01)
+      - ../quiz/src/main/resources/data.sql:/docker-entrypoint-initdb.d/02-data.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quiz -d quiz"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../quiz
+      dockerfile: ../devops/backend/Dockerfile
+    container_name: spring-quiz
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/quiz
+      - SPRING_DATASOURCE_USERNAME=quiz
+      - SPRING_DATASOURCE_PASSWORD=12345678
+      # O Hibernate apenas valida, pois o Postgres já fez todo o trabalho
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=validate
+      # Desativamos a inicialização pelo Spring para não dar conflito
+      - SPRING_SQL_INIT_MODE=never
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ../quiz-frontend
+      dockerfile: ../devops/frontend/Dockerfile
+    container_name: react-quiz
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

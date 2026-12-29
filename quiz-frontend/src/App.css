@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap');
+
+:root {
+    --primary-color: #1a0044;
+    --primary-hover-color: #9c52da;
+    --dark-color: #263238;
+    --secondary-color: #440157;
+    --light-color: #f3e0ff;
+    --more-light-color: rgba(243, 224, 255, 0.76);
+}
+
+html, body {
+    margin: 0;
+    padding:0;
+}
+
+body {
+    font-family: 'Open Sans', sans-serif;
+}
+a {
+    text-decoration: none;
+}
+
+.navbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
